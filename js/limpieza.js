@@ -1,6 +1,6 @@
 import { db, ref, get, update, query, orderByValue, endAt, limitToFirst, obtenerUid } from "./firebase.js";
 
-const HORAS = 10;
+const HORAS = 6;
 
 export async function limpiarSalasAntiguas() {
   try {
