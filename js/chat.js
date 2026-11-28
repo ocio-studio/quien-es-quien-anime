@@ -108,7 +108,6 @@ export function actualizarChat(sala, miId) {
   }
 
   $("filaPregunta").style.display = voz ? "none" : "";
-  $("panelVoz").style.display = voz && sala.fase !== "fin" ? "block" : "none";
 
   const miTurno = sala.turno === miId;
   const puedoPreguntar = voz ? sala.fase === "preguntar" : miTurno && sala.fase === "preguntar";
