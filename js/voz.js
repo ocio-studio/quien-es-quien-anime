@@ -20,6 +20,17 @@ const estado = (t) => {
 };
 const nuevaSesion = () => Math.random().toString(36).slice(2, 10);
 
+function pintarMic(encendido) {
+  const boton = $("btnMic");
+  boton.innerHTML = encendido
+    ? '<i class="fa-solid fa-microphone"></i>'
+    : '<i class="fa-solid fa-microphone-slash"></i>';
+  boton.classList.toggle("apagado", !encendido);
+  const texto = encendido ? "Apagar micrófono" : "Encender micrófono";
+  boton.title = texto;
+  boton.setAttribute("aria-label", texto);
+}
+
 function falla(e) {
   console.warn("Voz:", e);
   estado("🔴 No se pudo conectar la voz. Pueden hablar por Discord o Meet; el juego sigue igual.");
@@ -192,7 +203,7 @@ async function activar() {
   miSesion = nuevaSesion();
   $("btnActivarVoz").style.display = "none";
   $("controlesVoz").style.display = "block";
-  $("btnMic").textContent = "🎙️ Micrófono: encendido";
+  pintarMic(true);
   estado("Esperando a que tu rival active la voz...");
   await set(ref(db, `${base}/senal/listo/${miId}`), miSesion);
 }
@@ -201,7 +212,7 @@ function alternarMic() {
   const pista = flujoLocal && flujoLocal.getAudioTracks()[0];
   if (!pista) return;
   pista.enabled = !pista.enabled;
-  $("btnMic").textContent = pista.enabled ? "🎙️ Micrófono: encendido" : "🔇 Micrófono: apagado";
+  pintarMic(pista.enabled);
 }
 
 async function reintentar() {
