@@ -23,6 +23,7 @@ let revelado = false;
 let rondaLocal = null;
 let ultimaSala = null;
 let vozConfigurada = false;
+let avisoVozCerrado = sessionStorage.getItem("qeq_aviso_voz_cerrado") === "1";
 
 export async function crearSala() {
   mostrarError("");
@@ -137,9 +138,7 @@ function mostrarMiSecreto(p) {
 
 function textoTurno(sala, miId) {
   if (sala.modo === "voz") {
-    return sala.fase === "verificar"
-      ? "Verificando la adivinanza..."
-      : "🎙️ Voz libre: pregunten hablando. Pulsa «Quiero adivinar» cuando creas saber.";
+    return sala.fase === "verificar" ? "Verificando la adivinanza..." : "";
   }
   const miTurno = sala.turno === miId;
   if (sala.fase === "verificar") return "Verificando la adivinanza...";
@@ -169,9 +168,7 @@ function agregarBloque(contenedor, titulo, p) {
 function mostrarFin(sala, miId) {
   const gane = sala.ganador === miId;
   $("fin").style.display = "block";
-  $("resultado").textContent = gane
-    ? "🎉 ¡Ganaste!"
-    : `Perdiste. Ganó ${sala.jugadores[sala.ganador].nombre}.`;
+  $("resultado").textContent = gane ? "🎉 ¡Ganaste! 🎉" : "😔 Perdiste 😔";
 
   const rivalId = miId === "j1" ? "j2" : "j1";
   const rev = sala.reveal || {};
@@ -234,7 +231,22 @@ function entrarASala(codigo, miId) {
   $("inicio").style.display = "none";
   $("sala").style.display = "block";
   $("codigoSala").textContent = codigo;
-  $("miId").textContent = miId;
+  $("copiarCodigo").addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(codigo);
+      const icono = $("copiarCodigo").querySelector("i");
+      icono.className = "fa-solid fa-check";
+      setTimeout(() => (icono.className = "fa-regular fa-copy"), 1200);
+    } catch (e) {
+      mostrarError("No pude copiar el código. Cópialo a mano.");
+    }
+  });
+
+  $("cerrarAvisoVoz").addEventListener("click", () => {
+    avisoVozCerrado = true;
+    sessionStorage.setItem("qeq_aviso_voz_cerrado", "1");
+    $("avisoVoz").style.display = "none";
+  });
 
   configurarChat(codigo, miId);
 
@@ -333,9 +345,13 @@ function entrarASala(codigo, miId) {
         reiniciarLocal(codigo, miId);
       }
 
-      $("listaJugadores").innerHTML = Object.entries(sala.jugadores)
-        .map(([id, j]) => `<li>${id}: ${j.nombre}</li>`)
-        .join("");
+      const listaJugadores = $("listaJugadores");
+      listaJugadores.innerHTML = "";
+      Object.entries(sala.jugadores).forEach(([id, j]) => {
+        const li = document.createElement("li");
+        li.textContent = id === miId ? `${j.nombre} (tú)` : j.nombre;
+        listaJugadores.appendChild(li);
+      });
 
       $("tituloTablero").textContent = sala.titulo || "";
       $("modoSala").textContent = sala.modo === "voz" ? "Voz libre (sin turnos)" : "Por turnos (chat)";
@@ -344,6 +360,8 @@ function entrarASala(codigo, miId) {
         vozConfigurada = true;
         configurarVoz(codigo, miId);
       }
+      $("avisoVoz").style.display =
+        sala.modo === "voz" && sala.estado === "jugando" && !avisoVozCerrado ? "flex" : "none";
       if (sala.personajes) mostrarTablero(sala.personajes);
 
       if (sala.estado === "esperando") {
@@ -375,7 +393,7 @@ function entrarASala(codigo, miId) {
       }
 
       if (sala.estado === "jugando") {
-        $("estado").textContent = "¡A jugar!";
+        $("estado").textContent = "";
         $("panelElegir").style.display = "none";
         $("turno").textContent = textoTurno(sala, miId);
         actualizarChat(sala, miId);
