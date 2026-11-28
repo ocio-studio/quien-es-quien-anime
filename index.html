@@ -3,119 +3,184 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Quién es quién</title>
+  <meta name="theme-color" content="#0b0b17">
+  <title>Quién es Quién</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lilita+One&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <h1>Quién es quién - Anime</h1>
+<div class="contenedor">
+
+  <header>
+    <h1 class="logo">
+      <span class="logo-1">Quién es Quién</span>
+      <span class="logo-2">Versión <b>Anime</b></span>
+    </h1>
+  </header>
 
   <div id="inicio">
-    <input id="nombre" placeholder="Tu nombre" maxlength="20">
-    <br><br>
+    <section class="tarjeta">
+      <label class="etiqueta" for="nombre">Tu nombre</label>
+      <input id="nombre" placeholder="Ingresa tu nombre" maxlength="20" autocomplete="off">
+    </section>
 
-    <p><b>Modo de juego:</b></p>
-    <label><input type="radio" name="modoJuego" value="turnos" checked> Por turnos (chat)</label>
-    <label><input type="radio" name="modoJuego" value="voz"> Voz libre (sin turnos)</label>
-    <br><br>
+    <div class="rejilla">
+      <section class="tarjeta">
+        <h2>Crear sala</h2>
 
-    <label><input type="radio" name="modo" value="general" checked> General (populares)</label>
-    <label><input type="radio" name="modo" value="serie"> Serie:</label>
-    <div class="auto">
-      <input id="serie" placeholder="Ej: Naruto" autocomplete="off">
-      <div id="sugerencias" class="sugerencias"></div>
+        <p class="etiqueta">Modo de juego</p>
+        <div class="opciones">
+          <label class="opcion">
+            <input type="radio" name="modoJuego" value="turnos" checked>
+            <span class="caja">💬 Por turnos<small>Chat de preguntas</small></span>
+          </label>
+          <label class="opcion">
+            <input type="radio" name="modoJuego" value="voz">
+            <span class="caja">🎙️ Voz libre<small>Preguntas por voz</small></span>
+          </label>
+        </div>
+
+        <p class="etiqueta">Personajes</p>
+        <div class="opciones">
+          <label class="opcion">
+            <input type="radio" name="modo" value="general" checked>
+            <span class="caja">⭐ General<small>Los más populares</small></span>
+          </label>
+          <label class="opcion">
+            <input type="radio" name="modo" value="serie">
+            <span class="caja">📺 De un anime<small>Tú eliges cuál</small></span>
+          </label>
+        </div>
+        <div class="auto">
+          <input id="serie" placeholder="Busca un anime..." autocomplete="off">
+          <div id="sugerencias" class="sugerencias"></div>
+        </div>
+
+        <button id="crear">Crear sala</button>
+      </section>
+
+      <section class="tarjeta">
+        <h2>Unirme a una sala</h2>
+        <p class="etiqueta">Código de la sala</p>
+        <input id="codigo" placeholder="ABCD" maxlength="4" autocomplete="off">
+        <button id="unirse">Unirse</button>
+      </section>
     </div>
-    <br><br>
-    <button id="crear">Crear sala</button>
-    <br><br>
-
-    <input id="codigo" placeholder="Código de sala" maxlength="4">
-    <button id="unirse">Unirse</button>
   </div>
 
   <div id="sala" style="display:none">
-    <h2>Sala: <span id="codigoSala"></span></h2>
-    <p>Eres: <b id="miId"></b></p>
-    <p>Modo: <b id="modoSala"></b></p>
-    <p id="estado"></p>
-    <ul id="listaJugadores"></ul>
-    <div id="panelElegir" style="display:none">
-      <p><b>Elige tu personaje secreto:</b> haz clic en una tarjeta.</p>
-      <button id="confirmarSecreto">Confirmar personaje secreto</button>
-    </div>
-    <div id="miSecreto" style="display:none"></div>
-    <p id="turno"></p>
-    <div id="barraVoz" style="display:none">
-      <button id="btnActivarVoz">🎙️ Activar voz</button>
-      <div id="controlesVoz" style="display:none">
-        <button id="btnMic">🎙️ Micrófono: encendido</button>
-        <label>🔊 Volumen del rival <input id="volumen" type="range" min="0" max="100" value="100"></label>
-        <button id="btnReintentarVoz" style="display:none">Reintentar</button>
-      </div>
-      <p id="estadoVoz">La voz es opcional. Si no conecta, hablen por Discord o Meet.</p>
-      <audio id="audioRival" autoplay playsinline></audio>
-    </div>
-    <div id="chat" style="display:none">
-      <div id="mensajes"></div>
+    <div class="sala-layout">
 
-      <div id="panelVoz" style="display:none">
-        <p>🎙️ <b>Voz libre:</b> pregunten hablando, sin turnos. Pulsa «Quiero adivinar» cuando creas saber.</p>
-      </div>
+      <aside class="lateral">
 
-      <div id="panelPregunta" style="display:none">
-        <div id="filaPregunta">
-          <input id="pregunta" placeholder="Escribe una pregunta de sí/no" maxlength="120">
-          <button id="enviarPregunta">Preguntar</button>
-          <br><br>
+        <section class="panel panel-info">
+          <div class="sala-codigo">
+            <span class="etiqueta">Sala</span>
+            <span id="codigoSala"></span>
+            <button id="copiarCodigo" type="button" title="Copiar código" aria-label="Copiar código"><i class="fa-regular fa-copy"></i></button>
+          </div>
+
+          <ul id="listaJugadores"></ul>
+
+          <p class="chips">
+            <span class="chip"><b id="modoSala"></b></span>
+          </p>
+
+          <p id="estado"></p>
+          <div id="avisoVoz" style="display:none">
+            <span><i class="fa-solid fa-microphone"></i> <b>Voz libre:</b> pregunten hablando. Pulsa «Quiero adivinar» cuando creas saber.</span>
+            <button id="cerrarAvisoVoz" type="button" title="Cerrar" aria-label="Cerrar aviso"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+          <p id="turno"></p>
+          <div id="miSecreto" style="display:none"></div>
+        </section>
+
+        <div class="acciones">
+
+          <div id="panelElegir" style="display:none">
+            <p><b>Elige tu personaje secreto:</b> haz clic en una tarjeta.</p>
+            <button id="confirmarSecreto">Confirmar personaje secreto</button>
+          </div>
+
+          <div id="barraVoz" style="display:none">
+            <button id="btnActivarVoz" type="button"><i class="fa-solid fa-microphone"></i> Activar voz</button>
+            <div id="controlesVoz" style="display:none">
+              <div class="voz-controles">
+                <button id="btnMic" type="button" title="Apagar micrófono" aria-label="Apagar micrófono"><i class="fa-solid fa-microphone"></i></button>
+                <label class="volumen"><i class="fa-solid fa-volume-high"></i> <input id="volumen" type="range" min="0" max="100" value="100" aria-label="Volumen del rival"></label>
+                <button id="btnReintentarVoz" type="button" style="display:none"><i class="fa-solid fa-rotate-right"></i> Reintentar</button>
+              </div>
+            </div>
+            <p id="estadoVoz"></p>
+            <audio id="audioRival" autoplay playsinline></audio>
+          </div>
+
+          <div id="chat" style="display:none">
+            <div id="mensajes"></div>
+
+            <div id="panelPregunta" style="display:none">
+              <div id="filaPregunta">
+                <input id="pregunta" placeholder="Escribe una pregunta de sí/no" maxlength="120">
+                <button id="enviarPregunta">Preguntar</button>
+              </div>
+              <button id="btnAdivinar">Quiero adivinar</button>
+            </div>
+
+            <div id="panelAdivinar" style="display:none">
+              <p><b>Haz clic en la tarjeta que crees que es el personaje de tu rival.</b> Si fallas, pierdes.</p>
+              <button id="confirmarAdivinar">Confirmar adivinanza</button>
+              <button id="cancelarAdivinar">Cancelar</button>
+            </div>
+
+            <div id="panelResponder" style="display:none">
+              <p>Responde según tu personaje secreto:</p>
+              <button id="btnSi">Sí</button>
+              <button id="btnNo">No</button>
+            </div>
+          </div>
+
+          <div id="fin" style="display:none">
+            <h2 id="resultado"></h2>
+            <div id="secretos"></div>
+            <p id="avisoRival" style="color:#ffb347"></p>
+
+            <div id="botonesFin">
+              <button id="revancha">Revancha (mismo tablero)</button>
+              <button id="btnNuevaRonda">Nueva ronda</button>
+              <button id="salir">Salir</button>
+            </div>
+
+            <div id="panelNueva" style="display:none">
+              <p><b>Tablero de la nueva ronda:</b></p>
+              <label><input type="radio" name="modoNueva" value="general" checked> General (populares)</label>
+              <label><input type="radio" name="modoNueva" value="serie"> Serie:</label>
+              <div class="auto">
+                <input id="serieNueva" placeholder="Ej: Naruto" autocomplete="off">
+                <div id="sugerenciasNueva" class="sugerencias"></div>
+              </div>
+              <button id="confirmarNueva">Empezar nueva ronda</button>
+              <button id="cancelarNueva">Cancelar</button>
+            </div>
+          </div>
+
         </div>
-        <button id="btnAdivinar">Quiero adivinar</button>
-      </div>
+      </aside>
 
-      <div id="panelAdivinar" style="display:none">
-        <p><b>Haz clic en la tarjeta que crees que es el personaje de tu rival.</b> Si fallas, pierdes.</p>
-        <button id="confirmarAdivinar">Confirmar adivinanza</button>
-        <button id="cancelarAdivinar">Cancelar</button>
-      </div>
+      <section class="tablero">
+        <h3 id="tituloTablero"></h3>
+        <p id="contador"></p>
+        <div id="grid"></div>
+      </section>
 
-      <div id="panelResponder" style="display:none">
-        <p>Responde según tu personaje secreto:</p>
-        <button id="btnSi">Sí</button>
-        <button id="btnNo">No</button>
-      </div>
     </div>
-
-    <div id="fin" style="display:none">
-      <h2 id="resultado"></h2>
-      <div id="secretos"></div>
-      <p id="avisoRival" style="color:#c60"></p>
-      <br>
-
-      <div id="botonesFin">
-        <button id="revancha">Revancha (mismo tablero)</button>
-        <button id="btnNuevaRonda">Nueva ronda</button>
-        <button id="salir">Salir</button>
-      </div>
-
-      <div id="panelNueva" style="display:none">
-        <p><b>Tablero de la nueva ronda:</b></p>
-        <label><input type="radio" name="modoNueva" value="general" checked> General (populares)</label>
-        <label><input type="radio" name="modoNueva" value="serie"> Serie:</label>
-        <div class="auto">
-          <input id="serieNueva" placeholder="Ej: Naruto" autocomplete="off">
-          <div id="sugerenciasNueva" class="sugerencias"></div>
-        </div>
-        <br><br>
-        <button id="confirmarNueva">Empezar nueva ronda</button>
-        <button id="cancelarNueva">Cancelar</button>
-      </div>
-    </div>
-
-    <h3 id="tituloTablero"></h3>
-    <p id="contador"></p>
-    <div id="grid"></div>
   </div>
 
-  <p id="mensaje" style="color:red"></p>
+  <p id="mensaje" role="alert"></p>
 
-  <script type="module" src="js/main.js"></script>
+</div>
+<script type="module" src="js/main.js"></script>
 </body>
 </html>
